@@ -135,9 +135,8 @@ public class SistemaReservas {
                     break;
                 case '5':
                     //excluirConta(cliente);
-                    gerenciadorContas.deletarClientePorId(pessoaLogada.getId());
-                    gerenciadorReservas.deletarReservasPorCliente(pessoaLogada.getId());
-                    sair = true; // Forçar logout após excluir conta
+                    // Força o logout só se a conta foi mesmo excluída
+                    sair = gerenciadorContas.deletarClientePorId(pessoaLogada.getId());
                     break;
                 case '6':
                     sair = true;
@@ -184,7 +183,6 @@ public class SistemaReservas {
                     System.out.println("Digite o ID:");
                     int id = scanner.nextInt();
                     gerenciadorContas.deletarClientePorId(id);
-                    gerenciadorReservas.deletarReservasPorCliente(id);
                     break;
                 case '4':
                     System.out.println(gerenciadorContas.visualizarClientes());;

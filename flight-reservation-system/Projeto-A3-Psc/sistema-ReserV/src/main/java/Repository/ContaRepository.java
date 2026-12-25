@@ -68,22 +68,30 @@ public class ContaRepository {
     }
 
     public boolean deletarPorId(int id) throws SQLException {
-        String sql = "DELETE FROM usuarios WHERE id = ? AND tipo = 'Cliente'";
+        // Um único comando, para ser atômico: saem a conta e as reservas, ou nada.
+        String sql = "WITH reservas_removidas AS ("
+                + "DELETE FROM reservas WHERE idCliente IN "
+                + "(SELECT id FROM usuarios WHERE id = ? AND tipo = 'Cliente')) "
+                + "DELETE FROM usuarios WHERE id = ? AND tipo = 'Cliente'";
         try (Connection conn = Conexao.getConexao();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, id);
+            stmt.setInt(2, id);
             return stmt.executeUpdate() > 0;
         }
     }
 
     public boolean atualizarCliente(int id, Cliente dados) throws SQLException {
-        String sql = "UPDATE usuarios SET nome = ?, cpf = ?, email = ?, senha = ? WHERE id = ? AND tipo = 'Cliente'";
+        // Senha em branco vira NULL, e o COALESCE mantém a senha atual.
+        String sql = "UPDATE usuarios SET nome = ?, cpf = ?, email = ?, senha = COALESCE(?, senha) "
+                + "WHERE id = ? AND tipo = 'Cliente'";
+        String novaSenha = dados.getSenha() == null || dados.getSenha().isBlank() ? null : dados.getSenha();
         try (Connection conn = Conexao.getConexao();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, dados.getNome());
             stmt.setString(2, dados.getCpf());
             stmt.setString(3, dados.getEmail());
-            stmt.setString(4, dados.getSenha());
+            stmt.setString(4, novaSenha);
             stmt.setInt(5, id);
             return stmt.executeUpdate() > 0;
         }

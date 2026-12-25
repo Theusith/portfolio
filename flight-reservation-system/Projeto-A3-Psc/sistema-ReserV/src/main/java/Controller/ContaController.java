@@ -81,7 +81,9 @@ public class ContaController {
         if (existente == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErroResposta("Cliente não encontrado."));
         }
-        gerenciadorContas.deletarClientePorId(id);
+        if (!gerenciadorContas.deletarClientePorId(id)) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErroResposta("Não foi possível excluir esta conta."));
+        }
         return ResponseEntity.noContent().build();
     }
 

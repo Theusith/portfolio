@@ -90,11 +90,12 @@ public class GerenciadorContas {
     }
 
     /**
-     * Deleta um cliente do sistema pelo ID.
+     * Deleta um cliente do sistema pelo ID, junto com as reservas dele.
      *
      * @param idCliente ID do cliente a ser deletado.
+     * @return true se a conta foi removida, false caso contrário.
      */
-    public void deletarClientePorId(int idCliente) {
+    public boolean deletarClientePorId(int idCliente) {
         try {
             boolean sucesso = repository.deletarPorId(idCliente);
             if (sucesso) {
@@ -102,8 +103,10 @@ public class GerenciadorContas {
             } else {
                 System.out.println("Cliente não encontrado ou não é um cliente.");
             }
+            return sucesso;
         } catch (SQLException e) {
             System.err.println("Erro ao deletar cliente: " + e.getMessage());
+            return false;
         }
     }
 
