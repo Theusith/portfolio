@@ -5,7 +5,6 @@ package Conexao;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
-import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
 /**
@@ -21,8 +20,6 @@ public class Conexao {
     private static String url = "jdbc:postgresql://localhost:5432/sistema_reserv";
     private static String usuario = "sith";
     private static String senha = "";
-
-    private static Connection conexao = null;
 
     private Conexao() {
         // Construtor privado para evitar instanciação direta
@@ -40,36 +37,22 @@ public class Conexao {
         url = novaUrl;
         usuario = novoUsuario;
         senha = novaSenha;
-        conexao = null; // força nova conexão com as credenciais atualizadas
     }
 
     /**
-     * Obtém a conexão com o banco de dados.
+     * Abre uma nova conexão com o banco de dados. Quem chama deve fechá-la
+     * (os repositórios usam try-with-resources). Cada operação tem a própria
+     * conexão, para que requisições simultâneas não interfiram entre si.
      *
-     * @return A conexão ativa com o banco de dados.
+     * @return Uma nova conexão com o banco de dados.
      * @throws SQLException Se ocorrer um erro ao conectar ao banco de dados.
      */
-
     public static Connection getConexao() throws SQLException {
-        if (conexao == null || conexao.isClosed()) {
-            try {
-                Class.forName("org.postgresql.Driver");
-                conexao = DriverManager.getConnection(url, usuario, senha);
-            } catch (ClassNotFoundException e) {
-                throw new SQLException("Driver JDBC não encontrado.", e);
-            }
+        try {
+            Class.forName("org.postgresql.Driver");
+        } catch (ClassNotFoundException e) {
+            throw new SQLException("Driver JDBC não encontrado.", e);
         }
-        return conexao;
-    }
-    /**
-     * Cria um objeto PreparedStatement para a consulta SQL fornecida.
-     *
-     * @param sql A consulta SQL a ser preparada.
-     * @return Um PreparedStatement configurado com a consulta fornecida.
-     * @throws SQLException Se ocorrer um erro ao preparar o statement SQL.
-     */
-
-    public static PreparedStatement prepareStatement(String sql) throws SQLException {
-        return getConexao().prepareStatement(sql);
+        return DriverManager.getConnection(url, usuario, senha);
     }
 }
