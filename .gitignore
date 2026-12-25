@@ -7,3 +7,6 @@ Javadoc/
 Atividades.md
 application.properties
 Atividades.md
+.neon
+node_modules/
+.env.local
