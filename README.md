@@ -2,29 +2,34 @@
 
 Projeto acadêmico desenvolvido para a disciplina de Programação de Soluções Computacionais (A3), no curso de Análise e Desenvolvimento de Sistemas. O sistema gerencia contas de clientes e reservas de viagem, aplicando conceitos de Programação Orientada a Objetos, persistência de dados em banco relacional e arquitetura em camadas.
 
-# 📋 Sobre o projeto
+## 📋 Sobre o projeto
 
-O sistema nasceu como uma aplicação de console com conexão direta ao banco via JDBC, e foi migrado para uma arquitetura em camadas (Controller → Service → Repository), agora também exposta como uma **API REST** construída com Spring Boot. O modo console original continua disponível como uma segunda forma de interação com o sistema.
+O sistema nasceu como uma aplicação de console em Java, com conexão direta ao banco via JDBC. Depois foi migrado para uma arquitetura em camadas (Controller → Service → Repository), exposto como uma **API REST** com Spring Boot e ganhou uma **interface web em React**. O modo console continua disponível.
 
 ## ✨ Funcionalidades
 
-- Cadastro, autenticação, consulta, atualização e remoção de clientes
-- Criação, consulta, edição e remoção de reservas de viagem
-- Persistência dos dados em banco de dados PostgreSQL
-- Duas formas de uso: menu interativo via terminal, ou API REST via HTTP
+| Funcionalidade | Web (React) | API REST | Console |
+|---|:---:|:---:|:---:|
+| Cadastrar, listar, editar e excluir clientes | ✅ | ✅ | ✅ |
+| Login | | ✅ | ✅ |
+| Criar, consultar, editar e excluir reservas | | ✅ | ✅ |
+
+No console, o cadastro é feito pelo próprio cliente, e a listagem e a edição ficam no menu do administrador.
 
 ## 🛠️ Tecnologias utilizadas
 
 - **Java 21**
-- **Spring Boot** — framework para a API REST
-- **Maven** — gerenciamento de dependências e build
-- **PostgreSQL** — armazenamento e persistência dos dados
-- **JDBC** — conexão entre a aplicação Java e o banco de dados
+- **Spring Boot**: framework para a API REST
+- **Maven**: gerenciamento de dependências e build
+- **PostgreSQL**: armazenamento e persistência dos dados
+- **JDBC**: conexão entre a aplicação Java e o banco de dados
+- **React** e **Vite**: interface web
 
 ## 🏗️ Arquitetura
 
 ```
-Cliente (HTTP)  →  Controller (@RestController)  →  Service  →  Repository  →  PostgreSQL
+React (navegador)  →  Controller  →  Service  →  Repository  →  PostgreSQL
+                      Menu console  ↗
 ```
 
 - **Controller**: expõe os endpoints HTTP (`ContaController`, `ReservaController`)
@@ -37,18 +42,22 @@ Cliente (HTTP)  →  Controller (@RestController)  →  Service  →  Repository
 - [JDK 21+](https://www.oracle.com/java/technologies/downloads/)
 - [Maven](https://maven.apache.org/download.cgi)
 - [PostgreSQL](https://www.postgresql.org/download/)
+- [Node.js](https://nodejs.org/) 20.19+ ou 22.12+ (para a interface web)
 
 ## 🚀 Como executar
 
+### Backend
+
 1. Clone o repositório:
    ```bash
-   git clone https://github.com/Theusith/A3_psc.git
-   cd A3_psc/Projeto-A3-Psc/sistema-ReserV
+   git clone https://github.com/Theusith/portfolio.git
+   cd portfolio/flight-reservation-system/Projeto-A3-Psc/sistema-ReserV
    ```
 
-2. Crie o banco de dados e as tabelas no PostgreSQL:
+2. Crie o banco de dados e as tabelas (comandos para o `psql`):
    ```sql
    CREATE DATABASE sistema_reserv;
+   \c sistema_reserv
 
    CREATE TABLE usuarios (
        id SERIAL PRIMARY KEY,
@@ -73,7 +82,7 @@ Cliente (HTTP)  →  Controller (@RestController)  →  Service  →  Repository
    ```bash
    cp src/main/resources/application.properties.example src/main/resources/application.properties
    ```
-   Edite o arquivo `application.properties` recém-criado com seu usuário e senha reais do PostgreSQL. **Esse arquivo não deve ser commitado.**
+   Edite o arquivo `application.properties` recém-criado com seu usuário e senha do PostgreSQL. **Esse arquivo não deve ser commitado.**
 
 4. Escolha como executar:
 
@@ -86,6 +95,19 @@ Cliente (HTTP)  →  Controller (@RestController)  →  Service  →  Repository
    ```bash
    mvn compile exec:java -Dexec.mainClass="Service.Main"
    ```
+   O modo console não lê o `application.properties`. Ele usa os valores padrão de `Conexao.java` (banco `sistema_reserv` em `localhost:5432`, usuário `sith`, sem senha). Se o seu PostgreSQL for diferente, ajuste esses valores localmente.
+
+### Interface web
+
+Com a API rodando, abra outro terminal na raiz do repositório:
+
+```bash
+cd flight-reservation-system/frontend
+npm install
+npm run dev
+```
+
+Depois acesse `http://localhost:5173`.
 
 ## 📡 Endpoints da API
 
@@ -94,10 +116,10 @@ Cliente (HTTP)  →  Controller (@RestController)  →  Service  →  Repository
 | POST | `/contas` | Cadastra um novo cliente |
 | GET | `/contas` | Lista todos os clientes |
 | GET | `/contas/{id}` | Busca um cliente pelo ID |
-| PUT | `/contas/{id}` | Atualiza um cliente |
-| DELETE | `/contas/{id}` | Remove um cliente |
+| PUT | `/contas/{id}` | Atualiza um cliente (senha em branco mantém a atual) |
+| DELETE | `/contas/{id}` | Remove um cliente e as reservas dele |
 | POST | `/contas/login` | Autentica um usuário |
-| POST | `/reservas` | Cria uma nova reserva |
+| POST | `/reservas` | Cria uma nova reserva (data no formato `dd/MM/aaaa`) |
 | GET | `/reservas/cliente/{idCliente}` | Lista reservas de um cliente |
 | PUT | `/reservas/{idReserva}/cliente/{idCliente}` | Atualiza uma reserva |
 | DELETE | `/reservas/{idReserva}` | Remove uma reserva |
@@ -106,29 +128,41 @@ Cliente (HTTP)  →  Controller (@RestController)  →  Service  →  Repository
 ## 📁 Estrutura do projeto
 
 ```
-A3_psc/
-├── Javadoc/                          # Documentação gerada do código
-├── Projeto-A3-Psc/
-│   └── sistema-ReserV/
-│       ├── pom.xml
-│       └── src/main/
-│           ├── java/
-│           │   ├── Conexao/          # Conexão JDBC + configuração via Spring
-│           │   ├── Controller/       # Endpoints REST
-│           │   ├── Model/            # Entidades do domínio
-│           │   ├── Repository/       # Acesso a dados
-│           │   └── Service/          # Regras de negócio + menu console
-│           └── resources/
-│               └── application.properties.example
+portfolio/
+├── flight-reservation-system/
+│   ├── frontend/                     # Interface web (React + Vite)
+│   │   └── src/
+│   │       ├── components/           # Lista e formulário de clientes
+│   │       └── services/api.js       # Chamadas à API
+│   └── Projeto-A3-Psc/
+│       └── sistema-ReserV/           # Backend (Java)
+│           ├── pom.xml
+│           └── src/main/
+│               ├── java/
+│               │   ├── Conexao/      # Conexão JDBC + configuração via Spring
+│               │   ├── Controller/   # Endpoints REST
+│               │   ├── Model/        # Entidades do domínio
+│               │   ├── Repository/   # Acesso a dados
+│               │   └── Service/      # Regras de negócio + menu console
+│               └── resources/
+│                   └── application.properties.example
 └── README.md
 ```
+
+## 🧭 Próximos passos
+
+- Tela de reservas na interface web
+- Autenticação nas rotas da API e senhas armazenadas com hash
+- Testes automatizados
 
 ## 👥 Colaboradores
 
 Projeto desenvolvido em grupo para a disciplina de Programação de Soluções Computacionais.
 
 - [Matheus Oliveira da Silva Costa](https://github.com/Theusith)
+- [Alef Cezario](https://github.com/alefcezario)
+- [brenerluciano](https://github.com/brenerluciano)
 
 ## 📚 Aprendizados
 
-Este projeto começou como uma das primeiras aplicações práticas de Programação Orientada a Objetos e integração com banco de dados relacional. Posteriormente, evoluiu para explorar arquitetura em camadas e construção de APIs REST com Spring Boot, incluindo boas práticas como separação de responsabilidades e gerenciamento seguro de credenciais.
+Este projeto começou como uma das primeiras aplicações práticas de Programação Orientada a Objetos e integração com banco de dados relacional. Posteriormente, evoluiu para explorar arquitetura em camadas, construção de APIs REST com Spring Boot e consumo dessa API com React, incluindo boas práticas como separação de responsabilidades e gerenciamento seguro de credenciais.
