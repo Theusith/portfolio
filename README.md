@@ -2,6 +2,14 @@
 
 Projeto acadêmico desenvolvido para a disciplina de Programação de Soluções Computacionais (A3), no curso de Análise e Desenvolvimento de Sistemas. O sistema gerencia contas de clientes e reservas de viagem, aplicando conceitos de Programação Orientada a Objetos, persistência de dados em banco relacional e arquitetura em camadas.
 
+## 🌐 Demonstração
+
+**Site:** https://portfolio-tau-steel-45.vercel.app
+
+> ⚠️ Use apenas dados inventados e uma senha que você não use em outro lugar. A demonstração não exige login, então qualquer visitante pode ver, editar e excluir os cadastros.
+>
+> O primeiro acesso pode levar cerca de um minuto, enquanto a API é iniciada.
+
 ## 📋 Sobre o projeto
 
 O sistema nasceu como uma aplicação de console em Java, com conexão direta ao banco via JDBC. Depois foi migrado para uma arquitetura em camadas (Controller → Service → Repository), exposto como uma **API REST** com Spring Boot e ganhou uma **interface web em React**. O modo console continua disponível.
