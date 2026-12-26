@@ -1,5 +1,7 @@
 package Model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 /**
  * Representa uma pessoa no sistema de reservas.
  * Esta é uma classe abstrata que serve como base para outras classes específicas, como Cliente e Administrador.
@@ -9,6 +11,8 @@ public class Pessoa {
     protected String nome;
     protected String cpf;
     protected String email;
+    // Aceita a senha nas requisições, mas nunca a devolve nas respostas
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     protected String senha;
     protected String tipo;
     protected String matricula;
